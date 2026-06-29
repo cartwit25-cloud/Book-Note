@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>說書情報站</title>
+<style>
+  /* ── 色彩系統：低飽和馬卡龍 ── */
+  :root {
+    --rose:       #f7dde8;
+    --rose-mid:   #e8a8c4;
+    --rose-text:  #7a2d52;
+    --sage:       #d8eedd;
+    --sage-mid:   #8ec89a;
+    --sage-text:  #2a5c38;
+    --sky:        #d8eaf8;
+    --sky-mid:    #84b8e0;
+    --sky-text:   #1a4e78;
+    --peach:      #fde8d8;
+    --peach-mid:  #e0a880;
+    --peach-text: #6e3018;
+    --lavender:   #e8e4f8;
+    --lavender-mid: #b0a4e0;
+    --lavender-text: #3c2e7a;
+    --butter:     #faf0d8;
+    --butter-mid: #d4b860;
+    --butter-text: #5c4010;
+
+    --bg:         #fdfbf8;
+    --surface:    #ffffff;
+    --surface2:   #f8f6f2;
+    --border:     #ede8e0;
+    --border-mid: #d8d0c4;
+    --text:       #2c2420;
+    --text-2:     #6c5e54;
+    --text-3:     #a09488;
+
+    --radius:     12px;
+    --radius-sm:  8px;
+    --radius-pill: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', 'PingFang TC', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── 頂部導覽 ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose-mid), var(--lavender-mid));
+  }
+  .mode-toggle {
+    display: flex;
+    background: var(--surface2);
+    border-radius: var(--radius-pill);
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-btn {
+    padding: 5px 16px;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all .18s;
+    font-family: inherit;
+  }
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+  }
+  .nav-tab.active {
+    background: var(--rose);
+    color: var(--rose-text);
+    font-weight: 500;
+  }
+  .nav-tab:hover:not(.active) { background: var(--surface2); }
+
+  /* ── 主體佈局 ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── 今日精選橫幅 ── */
+  .featured-banner {
+    background: linear-gradient(135deg, var(--rose) 0%, var(--lavender) 50%, var(--sky) 100%);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--rose-mid);
+  }
+  .featured-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--lavender-text);
+    text-transform: uppercase;
+    margin-bottom: .5rem;
+  }
+  .featured-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: .25rem;
+  }
+  .featured-meta {
+    font-size: 12px;
+    color: var(--text-2);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .featured-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: .75rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--lavender-text);
+    text-decoration: none;
+    background: rgba(255,255,255,.6);
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    transition: background .15s;
+  }
+  .featured-link:hover { background: rgba(255,255,255,.85); }
+
+  /* ── 篩選列 ── */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    align-items: center;
+  }
+  .filter-label { font-size: 12px; color: var(--text-3); margin-right: 4px; }
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+  }
+  .filter-btn:hover { border-color: var(--border-mid); }
+  .filter-btn.active { background: var(--lavender); border-color: var(--lavender-mid); color: var(--lavender-text); font-weight: 500; }
+
+  /* ── 創作者卡片格 ── */
+  .creator-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .creator-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .15s, transform .15s;
+  }
+  .creator-card:hover { border-color: var(--border-mid); transform: translateY(-1px); }
+  .creator-header {
+    padding: .875rem 1rem .75rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .creator-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; flex-shrink: 0;
+  }
+  .creator-name { font-size: 14px; font-weight: 600; }
+  .creator-region { font-size: 11px; color: var(--text-3); }
+  .creator-platforms { display: flex; gap: 4px; margin-top: 3px; }
+  .platform-pill {
+    font-size: 10px; padding: 1px 7px; border-radius: 8px;
+    font-weight: 500;
+  }
+  .pill-yt { background: var(--peach); color: var(--peach-text); }
+  .pill-pod { background: var(--lavender); color: var(--lavender-text); }
+  .pill-blog { background: var(--sky); color: var(--sky-text); }
+
+  .creator-feed { padding: .75rem 1rem; }
+  .feed-loading { font-size: 12px; color: var(--text-3); padding: .5rem 0; }
+  .feed-item {
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-item-title {
+    font-size: 13px; color: var(--text); line-height: 1.4;
+    text-decoration: none; display: block;
+  }
+  .feed-item-title:hover { color: var(--lavender-text); }
+  .feed-item-meta { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+  .feed-portal-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: .5rem; padding: 5px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-pill);
+    font-size: 12px; color: var(--text-2); text-decoration: none;
+    background: var(--surface2); transition: all .15s;
+  }
+  .feed-portal-btn:hover { border-color: var(--border-mid); background: var(--surface); }
+
+  /* ── 書籍查詢頁 ── */
+  .search-hero {
+    text-align: center;
+    padding: 2rem 1rem 1.5rem;
+  }
+  .search-hero h2 { font-size: 22px; font-weight: 600; margin-bottom: .5rem; }
+  .search-hero p { font-size: 14px; color: var(--text-2); margin-bottom: 1.25rem; }
+  .search-box {
+    display: flex; gap: 8px; max-width: 520px; margin: 0 auto;
+  }
+  .search-input {
+    flex: 1; padding: 10px 16px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-pill);
+    font-size: 14px; color: var(--text); background: var(--surface);
+    outline: none; font-family: inherit;
+    transition: border-color .15s;
+  }
+  .search-input:focus { border-color: var(--lavender-mid); }
+  .search-input::placeholder { color: var(--text-3); }
+  .btn-primary {
+    padding: 10px 20px; border-radius: var(--radius-pill);
+    border: none; background: var(--lavender); color: var(--lavender-text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: background .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { background: var(--lavender-mid); color: #fff; }
+  .btn-primary:disabled { opacity: .5; cursor: default; }
+
+  /* ── 書籍結果區 ── */
+  .book-result { display: none; margin-top: 1.5rem; }
+  .book-result.show { display: block; }
+  .book-header {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+  }
+  .book-cover-placeholder {
+    width: 60px; height: 80px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .book-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .book-author { font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+  .book-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .book-tag {
+    font-size: 11px; padding: 2px 9px; border-radius: 8px;
+    background: var(--butter); color: var(--butter-text);
+    border: 1px solid var(--butter-mid);
+  }
+
+  /* ── 模式內容面板 ── */
+  .mode-panels { display: flex; gap: 1rem; }
+  .mode-panel {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .panel-header {
+    padding: .875rem 1rem .75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .panel-body { padding: 1rem; }
+
+  /* 學習模式 */
+  .learn-section { margin-bottom: 1rem; }
+  .learn-section-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--text-3); margin-bottom: .5rem;
+  }
+  .learn-concept {
+    background: var(--sky); border: 1px solid var(--sky-mid);
+    border-radius: var(--radius-sm); padding: .6rem .875rem;
+    margin-bottom: .4rem; font-size: 13px; color: var(--sky-text); line-height: 1.5;
+  }
+  .learn-insight {
+    font-size: 13px; color: var(--text-2); line-height: 1.7;
+    padding: .5rem 0; border-bottom: 1px solid var(--border);
+  }
+  .learn-insight:last-child { border-bottom: none; }
+
+  /* 發文模式 — 金句區 */
+  .quote-source-tabs {
+    display: flex; gap: 6px; margin-bottom: .875rem;
+  }
+  .quote-tab {
+    padding: 5px 14px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border); background: var(--surface2);
+    font-size: 12px; color: var(--text-2); cursor: pointer;
+    font-family: inherit; transition: all .15s;
+  }
+  .quote-tab.active {
+    background: var(--rose); border-color: var(--rose-mid); color: var(--rose-text); font-weight: 500;
+  }
+  .quote-manual-area {
+    width: 100%; padding: .75rem; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px; color: var(--text);
+    font-family: inherit; resize: vertical; min-height: 80px;
+    line-height: 1.6; background: var(--surface); outline: none;
+    transition: border-color .15s;
+  }
+  .quote-manual-area:focus { border-color: var(--rose-mid); }
+  .quote-manual-hint { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .ai-quotes-list { display: flex; flex-direction: column; gap: .5rem; margin-top: .5rem; }
+  .ai-quote-item {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: .75rem .875rem;
+    font-size: 13px; line-height: 1.6; color: var(--text);
+    cursor: pointer; transition: all .15s; position: relative;
+  }
+  .ai-quote-item:hover { border-color: var(--rose-mid); background: var(--rose); color: var(--rose-text); }
+  .ai-quote-item.selected { border-color: var(--rose-mid); background: var(--rose); color: var(--rose-text); }
+  .ai-quote-item.selected::after {
+    content: '✓'; position: absolute; top: 8px; right: 10px;
+    font-size: 12px; color: var(--rose-text);
+  }
+  .ai-quote-disclaimer {
+    font-size: 11px; color: var(--peach-text); margin-top: .5rem;
+    background: var(--peach); border: 1px solid var(--peach-mid);
+    border-radius: var(--radius-sm); padding: .5rem .75rem; line-height: 1.5;
+  }
+  .btn-load-ai {
+    padding: 7px 16px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 12px; color: var(--text-2); cursor: pointer;
+    font-family: inherit; transition: all .15s; display: flex; align-items: center; gap: 5px;
+  }
+  .btn-load-ai:hover { background: var(--surface2); }
+
+  /* ── 收藏庫 ── */
+  .favorites-empty {
+    text-align: center; padding: 3rem 1rem; color: var(--text-3);
+  }
+  .favorites-empty .empty-icon { font-size: 32px; margin-bottom: .75rem; }
+  .favorite-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: .75rem;
+  }
+  .fav-book-name { font-size: 12px; color: var(--text-3); margin-bottom: .35rem; }
+  .fav-quote { font-size: 14px; color: var(--text); line-height: 1.65; font-style: italic; }
+  .fav-actions { display: flex; gap: 8px; margin-top: .75rem; }
+  .btn-sm {
+    padding: 5px 12px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border); background: var(--surface2);
+    font-size: 12px; color: var(--text-2); cursor: pointer;
+    font-family: inherit; transition: all .15s;
+  }
+  .btn-sm:hover { background: var(--surface); border-color: var(--border-mid); }
+  .btn-sm.danger:hover { background: var(--rose); border-color: var(--rose-mid); color: var(--rose-text); }
+
+  /* ── 發文生成器 ── */
+  .post-gen-area { margin-top: 1rem; }
+  .format-selector {
+    display: flex; gap: 8px; margin-bottom: 1rem;
+  }
+  .format-btn {
+    flex: 1; padding: 10px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 13px; color: var(--text-2); cursor: pointer;
+    font-family: inherit; transition: all .15s; text-align: center;
+  }
+  .format-btn .format-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+  .format-btn.active { border-color: var(--sage-mid); background: var(--sage); color: var(--sage-text); font-weight: 500; }
+  .format-btn:hover:not(.active) { border-color: var(--border-mid); }
+
+  .angle-selector { margin-bottom: 1rem; }
+  .angle-label { font-size: 12px; color: var(--text-2); margin-bottom: .4rem; }
+  .angle-options { display: flex; gap: 6px; flex-wrap: wrap; }
+  .angle-opt {
+    padding: 4px 12px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border); background: var(--surface2);
+    font-size: 12px; color: var(--text-2); cursor: pointer;
+    font-family: inherit; transition: all .15s;
+  }
+  .angle-opt.active { background: var(--sage); border-color: var(--sage-mid); color: var(--sage-text); }
+
+  .generated-post {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.25rem;
+    font-size: 14px; line-height: 1.8; color: var(--text);
+    white-space: pre-wrap; min-height: 120px;
+  }
+  .generated-post.placeholder { color: var(--text-3); font-size: 13px; }
+  .post-actions { display: flex; gap: 8px; margin-top: .875rem; }
+  .btn-copy {
+    padding: 8px 18px; border-radius: var(--radius-pill);
+    border: none; background: var(--sage); color: var(--sage-text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: all .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-copy:hover { background: var(--sage-mid); color: #fff; }
+  .btn-save-fav {
+    padding: 8px 18px; border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 13px; color: var(--text-2); cursor: pointer;
+    font-family: inherit; transition: all .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-save-fav:hover { background: var(--rose); border-color: var(--rose-mid); color: var(--rose-text); }
+
+  /* ── 生成中動畫 ── */
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid var(--border); border-top-color: var(--lavender-mid);
+    border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: #fff; padding: 8px 20px;
+    border-radius: var(--radius-pill); font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── 分隔線 / 工具列 ── */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: .875rem;
+  }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .section-sub { font-size: 12px; color: var(--text-3); }
+
+  /* ── 響應式 ── */
+  @media (max-width: 700px) {
+    .mode-panels { flex-direction: column; }
+    .creator-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 0 1rem; }
+    .main { padding: 1rem; }
+    .nav-tabs { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── 頂部導覽 ── -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    說書情報站
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage('feed')">創作者動態</button>
+    <button class="nav-tab" onclick="switchPage('book')">書籍查詢</button>
+    <button class="nav-tab" onclick="switchPage('favorites')">收藏庫</button>
+  </nav>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="modeLearn" onclick="switchMode('learn')">學習</button>
+    <button class="mode-btn" id="modePost" onclick="switchMode('post')">發文</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ══ 頁面 1：創作者動態 ══ -->
+  <div class="page active" id="page-feed">
+
+    <!-- 今日精選 -->
+    <div class="featured-banner" id="featuredBanner">
+      <div class="featured-label">✦ 今日精選</div>
+      <div class="featured-title" id="featuredTitle">載入中…</div>
+      <div class="featured-meta" id="featuredMeta"></div>
+      <a href="#" class="featured-link" id="featuredLink" target="_blank" rel="noopener">前往收看 →</a>
+    </div>
+
+    <!-- 主題篩選 -->
+    <div class="filter-row">
+      <span class="filter-label">主題</span>
+      <button class="filter-btn active" onclick="filterCreators('all', this)">全部</button>
+      <button class="filter-btn" onclick="filterCreators('finance', this)">理財投資</button>
+      <button class="filter-btn" onclick="filterCreators('mindset', this)">心靈成長</button>
+      <button class="filter-btn" onclick="filterCreators('productivity', this)">生產力</button>
+      <button class="filter-btn" onclick="filterCreators('business', this)">商業思維</button>
+    </div>
+
+    <div class="creator-grid" id="creatorGrid"></div>
+  </div>
+
+  <!-- ══ 頁面 2：書籍查詢 ══ -->
+  <div class="page" id="page-book">
+    <div class="search-hero">
+      <h2>查詢任何一本書</h2>
+      <p>輸入書名，立即獲得知識重點或發文金句</p>
+      <div class="search-box">
+        <input class="search-input" id="bookSearchInput" type="text" placeholder="例：窮查理的普通常識、原子習慣…"
+          onkeydown="if(event.key==='Enter') searchBook()">
+        <button class="btn-primary" id="searchBtn" onclick="searchBook()">
+          <span id="searchBtnText">搜尋</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="book-result" id="bookResult">
+      <!-- 書籍基本資訊 -->
+      <div class="book-header" id="bookHeader"></div>
+
+      <!-- 雙模式面板 -->
+      <div class="mode-panels" id="modePanels">
+
+        <!-- 學習模式面板 -->
+        <div class="mode-panel" id="learnPanel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span style="color:var(--sky-text)">📖</span> 知識重點
+            </div>
+            <span style="font-size:11px;color:var(--text-3)">學習模式</span>
+          </div>
+          <div class="panel-body" id="learnContent">
+            <div class="feed-loading">生成中…</div>
+          </div>
+        </div>
+
+        <!-- 發文模式面板 -->
+        <div class="mode-panel" id="postPanel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span style="color:var(--rose-text)">✍️</span> 金句與發文
+            </div>
+            <span style="font-size:11px;color:var(--text-3)">發文模式</span>
+          </div>
+          <div class="panel-body">
+
+            <!-- 金句來源選擇 -->
+            <div style="margin-bottom:.875rem">
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:.5rem">金句來源</div>
+              <div class="quote-source-tabs">
+                <button class="quote-tab active" id="tabManual" onclick="switchQuoteTab('manual')">✍️ 我自己貼</button>
+                <button class="quote-tab" id="tabAI" onclick="switchQuoteTab('ai')">🔍 AI 搜尋書摘</button>
+              </div>
+
+              <!-- 手動輸入 -->
+              <div id="quoteManualArea">
+                <textarea class="quote-manual-area" id="manualQuoteText"
+                  placeholder="把書中你覺得好的原文段落貼在這裡…"></textarea>
+                <div class="quote-manual-hint">建議貼書中原文，保留真實性</div>
+              </div>
+
+              <!-- AI 搜尋書摘 -->
+              <div id="quoteAIArea" style="display:none">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+                  <span style="font-size:12px;color:var(--text-2)">點擊金句選取，可多選</span>
+                  <button class="btn-load-ai" id="loadAIQuotesBtn" onclick="loadAIQuotes()">
+                    <span id="aiQuotesBtnText">搜尋書摘</span>
+                  </button>
+                </div>
+                <div class="ai-quotes-list" id="aiQuotesList">
+                  <div style="font-size:12px;color:var(--text-3);padding:.5rem 0">按「搜尋書摘」讓 AI 從網路找尋已知引用</div>
+                </div>
+                <div class="ai-quote-disclaimer" id="aiDisclaimer" style="display:none">
+                  ⚠️ 以上內容由 AI 從網路書摘整理，請自行確認與書中原文一致後再使用。
+                </div>
+              </div>
+            </div>
+
+            <!-- 發文生成區 -->
+            <div style="border-top:1px solid var(--border);padding-top:.875rem">
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:.5rem">發文格式</div>
+              <div class="format-selector">
+                <button class="format-btn active" id="fmtPost" onclick="selectFormat('post')">
+                  <span class="format-icon">📝</span>IG 貼文
+                </button>
+                <button class="format-btn" id="fmtStory" onclick="selectFormat('story')">
+                  <span class="format-icon">⚡</span>IG 限時動態
+                </button>
+              </div>
+
+              <div class="angle-selector">
+                <div class="angle-label">切入角度</div>
+                <div class="angle-options">
+                  <button class="angle-opt active" id="angleWisdom" onclick="selectAngle('wisdom', this)">提升智慧</button>
+                  <button class="angle-opt" id="angleFinance" onclick="selectAngle('finance', this)">理財規劃</button>
+                  <button class="angle-opt" id="angleLife" onclick="selectAngle('life', this)">人生規劃</button>
+                  <button class="angle-opt" id="angleInsurance" onclick="selectAngle('insurance', this)">保險觀念</button>
+                </div>
+              </div>
+
+              <button class="btn-primary" id="genPostBtn" onclick="generatePost()" style="width:100%;justify-content:center;margin-bottom:.875rem">
+                <span id="genPostBtnText">生成發文內容</span>
+              </button>
+
+              <div class="generated-post placeholder" id="generatedPost">
+                選好金句、格式和角度後，按上方按鈕生成發文內容
+              </div>
+              <div class="post-actions" id="postActions" style="display:none">
+                <button class="btn-copy" onclick="copyPost()">複製</button>
+                <button class="btn-save-fav" onclick="saveToFavorites()">存入收藏庫</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 頁面 3：收藏庫 ══ -->
+  <div class="page" id="page-favorites">
+    <div class="section-head" style="margin-bottom:1rem">
+      <div>
+        <div class="section-title">收藏庫</div>
+        <div class="section-sub">你收藏的金句，隨時可以取出發文</div>
+      </div>
+    </div>
+    <div id="favoritesContainer"></div>
+  </div>
+
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════
+   創作者資料
+════════════════════════════════════════ */
+const CREATORS = [
+  // 台灣
+  {
+    id: 'yuebuke', name: '閱部客', region: '🇹🇼 台灣', tags: ['business','productivity'],
+    color: 'rose', platforms: ['yt','ig'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCPgGtH2PxZ9xR0ehzQ27FHw',
+    type: 'rss', desc: '書籍解析 + 知識萃取'
+  },
+  {
+    id: 'jiujiu', name: '啾啾鞋', region: '🇹🇼 台灣', tags: ['productivity','mindset'],
+    color: 'sky', platforms: ['yt'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCmMBbQaWQMPRHV6lm50MLhg',
+    type: 'rss', desc: '圖解知識型書籍'
+  },
+  {
+    id: 'wakey', name: '閱讀前哨站', region: '🇹🇼 台灣', tags: ['business','productivity','mindset'],
+    color: 'sage', platforms: ['blog','yt'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCons0UCNQ9ZLiC-6UTuICIQ',
+    type: 'rss', desc: '瓦基的深度書評'
+  },
+  {
+    id: 'guanai', name: '股癌', region: '🇹🇼 台灣', tags: ['finance'],
+    color: 'butter', platforms: ['pod'],
+    type: 'manual',
+    manualLink: 'https://podcasts.apple.com/tw/podcast/%E8%82%A1%E7%99%8C/id1500839292',
+    manualTitle: '最新一集：前往 Apple Podcasts 收聽',
+    portalUrl: 'https://podcasts.apple.com/tw/podcast/%E8%82%A1%E7%99%8C/id1500839292',
+    desc: '財經投資觀念 Podcast'
+  },
+  {
+    id: 'bryan', name: 'Bryan 的刻意練習', region: '🇹🇼 台灣', tags: ['business','productivity'],
+    color: 'lavender', platforms: ['pod'],
+    type: 'portal',
+    portalUrl: 'https://open.spotify.com/show/3ZnXWTHJ1H3aTgELaYA64k',
+    desc: '商業心理成長 Podcast'
+  },
+  {
+    id: 'luyudu', name: '鱸魚讀書', region: '🇹🇼 台灣', tags: ['business','finance'],
+    color: 'peach', platforms: ['ig','yt'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCqR8eBuHRGxW-H_bCxS43lg',
+    type: 'rss', desc: '商業管理短影音說書'
+  },
+  // 中國
+  {
+    id: 'fandan', name: '樊登讀書', region: '🇨🇳 中國', tags: ['business','mindset','productivity'],
+    color: 'sky', platforms: ['yt'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCp-ZKWoGRalGEhaLvCQNWrA',
+    type: 'rss', desc: '中文說書最大平台'
+  },
+  {
+    id: 'luoji', name: '羅輯思維', region: '🇨🇳 中國', tags: ['business','mindset'],
+    color: 'butter', platforms: ['yt'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCthDLJfEpTr97OdqeOSSPzA',
+    type: 'rss', desc: '羅振宇，知識付費先驅'
+  },
+  // 歐美
+  {
+    id: 'aliabdaal', name: 'Ali Abdaal', region: '🇬🇧 英國', tags: ['productivity','business'],
+    color: 'sage', platforms: ['yt'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCoOae5nYA7VqaXzerajD0lg',
+    type: 'rss', desc: '生產力書籍萃取'
+  },
+  {
+    id: 'farnam', name: 'Farnam Street', region: '🇨🇦 加拿大', tags: ['business','mindset'],
+    color: 'lavender', platforms: ['pod','blog'],
+    type: 'portal',
+    portalUrl: 'https://fs.blog/knowledge-project-podcast/',
+    desc: '心智模型與深度知識'
+  },
+  {
+    id: 'ryanholiday', name: 'Ryan Holiday', region: '🇺🇸 美國', tags: ['mindset','productivity'],
+    color: 'peach', platforms: ['yt'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCZ6IM7REgJc5lnwv2I-YXOQ',
+    type: 'rss', desc: '斯多葛哲學書籍推廣'
+  },
+  {
+    id: 'einzelganger', name: 'Einzelgänger', region: '🇳🇱 荷蘭', tags: ['mindset'],
+    color: 'rose', platforms: ['yt'],
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCB-pZrNDq0XCDkJHCGzfQoA',
+    type: 'rss', desc: '哲學書籍深度解說'
+  },
+];
+
+const COLOR_MAP = {
+  rose:     { bg: 'var(--rose)',     text: 'var(--rose-text)' },
+  sage:     { bg: 'var(--sage)',     text: 'var(--sage-text)' },
+  sky:      { bg: 'var(--sky)',      text: 'var(--sky-text)' },
+  peach:    { bg: 'var(--peach)',    text: 'var(--peach-text)' },
+  lavender: { bg: 'var(--lavender)', text: 'var(--lavender-text)' },
+  butter:   { bg: 'var(--butter)',   text: 'var(--butter-text)' },
+};
+
+/* ════════════════════════════════════════
+   狀態
+════════════════════════════════════════ */
+let currentMode = 'learn';
+let currentPage = 'feed';
+let currentFilter = 'all';
+let currentBook = null;
+let currentQuoteTab = 'manual';
+let selectedFormat = 'post';
+let selectedAngle = 'wisdom';
+let selectedAIQuotes = [];
+let generatedPostText = '';
+
+/* ════════════════════════════════════════
+   頁面 / 模式切換
+════════════════════════════════════════ */
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const idx = ['feed','book','favorites'].indexOf(page);
+  document.querySelectorAll('.nav-tab')[idx]?.classList.add('active');
+  currentPage = page;
+  if (page === 'favorites') renderFavorites();
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('modeLearn').classList.toggle('active', mode === 'learn');
+  document.getElementById('modePost').classList.toggle('active', mode === 'post');
+}
+
+/* ════════════════════════════════════════
+   創作者動態 — RSS 抓取
+════════════════════════════════════════ */
+const CORS_PROXY = 'https://api.allorigins.win/get?url=';
+
+async function fetchRSS(url) {
+  try {
+    const res = await fetch(CORS_PROXY + encodeURIComponent(url), { signal: AbortSignal.timeout(7000) });
+    const json = await res.json();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(json.contents, 'text/xml');
+    const items = doc.querySelectorAll('entry, item');
+    const results = [];
+    items.forEach((item, i) => {
+      if (i >= 2) return;
+      const title = item.querySelector('title')?.textContent?.trim() || '';
+      const link = item.querySelector('link')?.getAttribute('href')
+        || item.querySelector('link')?.textContent?.trim() || '';
+      const dateStr = item.querySelector('published, pubDate, updated')?.textContent?.trim() || '';
+      const date = dateStr ? new Date(dateStr).toLocaleDateString('zh-TW', { month:'short', day:'numeric' }) : '';
+      if (title) results.push({ title, link, date });
+    });
+    return results;
+  } catch {
+    return [];
+  }
+}
+
+async function renderCreatorGrid(filter) {
+  const grid = document.getElementById('creatorGrid');
+  grid.innerHTML = '';
+  let featured = null;
+
+  const filtered = CREATORS.filter(c => filter === 'all' || c.tags.includes(filter));
+
+  for (const creator of filtered) {
+    const col = COLOR_MAP[creator.color];
+    const card = document.createElement('div');
+    card.className = 'creator-card';
+    card.dataset.tags = creator.tags.join(',');
+
+    const platforms = creator.platforms.map(p => {
+      const cls = { yt:'pill-yt', pod:'pill-pod', blog:'pill-blog', ig:'pill-yt' }[p] || 'pill-blog';
+      const label = { yt:'YouTube', pod:'Podcast', blog:'Blog', ig:'IG' }[p] || p;
+      return `<span class="platform-pill ${cls}">${label}</span>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="creator-header">
+        <div class="creator-avatar" style="background:${col.bg};color:${col.text}">
+          ${creator.name[0]}
+        </div>
+        <div>
+          <div class="creator-name">${creator.name}</div>
+          <div class="creator-region">${creator.region} · ${creator.desc}</div>
+          <div class="creator-platforms">${platforms}</div>
+        </div>
+      </div>
+      <div class="creator-feed" id="feed-${creator.id}">
+        <div class="feed-loading">載入中…</div>
+      </div>`;
+    grid.appendChild(card);
+
+    // 非同步載入
+    (async () => {
+      const feedEl = document.getElementById('feed-' + creator.id);
+      if (!feedEl) return;
+
+      if (creator.type === 'rss' && creator.rss) {
+        const items = await fetchRSS(creator.rss);
+        if (items.length) {
+          if (!featured) {
+            featured = { ...items[0], creator: creator.name };
+            updateFeatured(featured);
+          }
+          feedEl.innerHTML = items.map(item => `
+            <div class="feed-item">
+              <a class="feed-item-title" href="${item.link}" target="_blank" rel="noopener">${item.title}</a>
+              <div class="feed-item-meta">${item.date}</div>
+            </div>`).join('');
+        } else {
+          feedEl.innerHTML = `<a class="feed-portal-btn" href="${creator.rss}" target="_blank" rel="noopener">前往頻道 →</a>`;
+        }
+      } else if (creator.type === 'manual' && creator.manualLink) {
+        feedEl.innerHTML = `
+          <div class="feed-item">
+            <a class="feed-item-title" href="${creator.manualLink}" target="_blank" rel="noopener">${creator.manualTitle}</a>
+          </div>
+          <a class="feed-portal-btn" href="${creator.portalUrl}" target="_blank" rel="noopener">前往收聽 →</a>`;
+      } else if (creator.type === 'portal') {
+        feedEl.innerHTML = `<a class="feed-portal-btn" href="${creator.portalUrl}" target="_blank" rel="noopener">前往收聽 →</a>`;
+      }
+    })();
+  }
+}
+
+function updateFeatured(item) {
+  document.getElementById('featuredTitle').textContent = item.title;
+  document.getElementById('featuredMeta').textContent = item.creator;
+  const link = document.getElementById('featuredLink');
+  link.href = item.link || '#';
+}
+
+function filterCreators(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCreatorGrid(filter);
+}
+
+/* ════════════════════════════════════════
+   書籍查詢
+════════════════════════════════════════ */
+async function searchBook() {
+  const input = document.getElementById('bookSearchInput').value.trim();
+  if (!input) return;
+
+  const btn = document.getElementById('searchBtn');
+  const btnText = document.getElementById('searchBtnText');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="spinner"></span>';
+
+  // 重置狀態
+  currentBook = null;
+  selectedAIQuotes = [];
+  generatedPostText = '';
+  document.getElementById('generatedPost').textContent = '選好金句、格式和角度後，按上方按鈕生成發文內容';
+  document.getElementById('generatedPost').className = 'generated-post placeholder';
+  document.getElementById('postActions').style.display = 'none';
+  document.getElementById('manualQuoteText').value = '';
+  document.getElementById('aiQuotesList').innerHTML = '<div style="font-size:12px;color:var(--text-3);padding:.5rem 0">按「搜尋書摘」讓 AI 從網路找尋已知引用</div>';
+  document.getElementById('aiDisclaimer').style.display = 'none';
+
+  try {
+    const result = await callAI(`
+你是一個書籍資料查詢助手。使用者輸入了書名：「${input}」
+
+請用 JSON 格式回覆以下資訊（只輸出 JSON，不要有其他文字）：
+{
+  "found": true 或 false,
+  "title": "書籍正確全名",
+  "author": "作者（中文名，如有）",
+  "emoji": "一個最能代表這本書主題的 emoji",
+  "tags": ["最多3個標籤，如：投資、心理學、哲學"],
+  "summary": "一句話說明這本書的核心價值（20字以內）"
+}
+
+如果找不到這本書，found 設為 false，其他欄位可空字串。
+`);
+
+    let bookData;
+    try {
+      const cleaned = result.replace(/```json|```/g, '').trim();
+      bookData = JSON.parse(cleaned);
+    } catch {
+      bookData = { found: false };
+    }
+
+    if (!bookData.found) {
+      document.getElementById('bookResult').classList.remove('show');
+      showToast('找不到這本書，請確認書名是否正確');
+      return;
+    }
+
+    currentBook = bookData;
+    currentBook.searchInput = input;
+
+    // 顯示書籍標頭
+    document.getElementById('bookHeader').innerHTML = `
+      <div class="book-cover-placeholder" style="background:var(--lavender)">${bookData.emoji || '📚'}</div>
+      <div>
+        <div class="book-title">${bookData.title}</div>
+        <div class="book-author">${bookData.author}</div>
+        <div class="book-tags">${(bookData.tags||[]).map(t=>`<span class="book-tag">${t}</span>`).join('')}</div>
+      </div>`;
+
+    document.getElementById('bookResult').classList.add('show');
+
+    // 同步生成學習內容
+    generateLearnContent();
+
+  } finally {
+    btn.disabled = false;
+    btnText.textContent = '搜尋';
+  }
+}
+
+async function generateLearnContent() {
+  if (!currentBook) return;
+  const el = document.getElementById('learnContent');
+  el.innerHTML = '<div class="feed-loading"><span class="spinner"></span> AI 整理知識架構中…</div>';
+
+  const result = await callAI(`
+請針對書籍《${currentBook.title}》（作者：${currentBook.author}）
+用 JSON 格式回覆以下學習架構（只輸出 JSON，不要有其他文字）：
+{
+  "core_concepts": ["核心概念1","核心概念2","核心概念3"],
+  "key_insights": [
+    "重要洞見1（一到兩句話，說清楚書中的觀點）",
+    "重要洞見2",
+    "重要洞見3",
+    "重要洞見4",
+    "重要洞見5"
+  ],
+  "practical": "這本書最實際的應用方式（2-3句話）"
+}
+`);
+
+  try {
+    const cleaned = result.replace(/```json|```/g, '').trim();
+    const data = JSON.parse(cleaned);
+    el.innerHTML = `
+      <div class="learn-section">
+        <div class="learn-section-title">核心概念</div>
+        ${(data.core_concepts||[]).map(c=>`<div class="learn-concept">${c}</div>`).join('')}
+      </div>
+      <div class="learn-section">
+        <div class="learn-section-title">重要洞見</div>
+        ${(data.key_insights||[]).map(i=>`<div class="learn-insight">${i}</div>`).join('')}
+      </div>
+      <div class="learn-section">
+        <div class="learn-section-title">如何應用</div>
+        <div class="learn-insight" style="color:var(--sage-text);background:var(--sage);padding:.6rem .875rem;border-radius:var(--radius-sm)">${data.practical||''}</div>
+      </div>`;
+  } catch {
+    el.innerHTML = '<div style="font-size:13px;color:var(--text-3)">無法載入，請重新搜尋</div>';
+  }
+}
+
+/* ════════════════════════════════════════
+   金句 — 手動 / AI
+════════════════════════════════════════ */
+function switchQuoteTab(tab) {
+  currentQuoteTab = tab;
+  document.getElementById('tabManual').classList.toggle('active', tab === 'manual');
+  document.getElementById('tabAI').classList.toggle('active', tab === 'ai');
+  document.getElementById('quoteManualArea').style.display = tab === 'manual' ? '' : 'none';
+  document.getElementById('quoteAIArea').style.display = tab === 'ai' ? '' : 'none';
+}
+
+async function loadAIQuotes() {
+  if (!currentBook) { showToast('請先搜尋一本書'); return; }
+  const btn = document.getElementById('loadAIQuotesBtn');
+  const btnText = document.getElementById('aiQuotesBtnText');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="spinner"></span>';
+  selectedAIQuotes = [];
+
+  const result = await callAI(`
+請搜尋網路上關於《${currentBook.title}》（作者：${currentBook.author}）的已知書摘和常被引用的句子。
+
+用 JSON 格式回覆（只輸出 JSON，不要有其他文字）：
+{
+  "quotes": [
+    "書中常被引用的句子或段落1",
+    "書中常被引用的句子或段落2",
+    "書中常被引用的句子或段落3",
+    "書中常被引用的句子或段落4",
+    "書中常被引用的句子或段落5",
+    "書中常被引用的句子或段落6",
+    "書中常被引用的句子或段落7"
+  ]
+}
+
+注意：
+- 只列出書中真實存在的句子或段落，不要自己創作
+- 如果確定翻譯版本，請用繁體中文翻譯
+- 如果不確定確切原文，請標注「（近似引用）」
+`);
+
+  try {
+    const cleaned = result.replace(/```json|```/g, '').trim();
+    const data = JSON.parse(cleaned);
+    const list = document.getElementById('aiQuotesList');
+    list.innerHTML = (data.quotes||[]).map((q, i) => `
+      <div class="ai-quote-item" id="aq-${i}" onclick="toggleAIQuote(${i}, this)">
+        ${q}
+      </div>`).join('');
+    document.getElementById('aiDisclaimer').style.display = 'block';
+  } catch {
+    document.getElementById('aiQuotesList').innerHTML = '<div style="font-size:12px;color:var(--text-3)">無法載入，請重試</div>';
+  }
+
+  btn.disabled = false;
+  btnText.textContent = '重新搜尋';
+}
+
+function toggleAIQuote(idx, el) {
+  el.classList.toggle('selected');
+  const text = el.textContent.trim();
+  if (el.classList.contains('selected')) {
+    selectedAIQuotes.push(text);
+  } else {
+    selectedAIQuotes = selectedAIQuotes.filter(q => q !== text);
+  }
+}
+
+function getActiveQuotes() {
+  if (currentQuoteTab === 'manual') {
+    const txt = document.getElementById('manualQuoteText').value.trim();
+    return txt ? [txt] : [];
+  } else {
+    return selectedAIQuotes;
+  }
+}
+
+/* ════════════════════════════════════════
+   格式 / 角度選擇
+════════════════════════════════════════ */
+function selectFormat(fmt) {
+  selectedFormat = fmt;
+  document.getElementById('fmtPost').classList.toggle('active', fmt === 'post');
+  document.getElementById('fmtStory').classList.toggle('active', fmt === 'story');
+}
+
+function selectAngle(angle, btn) {
+  selectedAngle = angle;
+  document.querySelectorAll('.angle-opt').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ════════════════════════════════════════
+   發文生成
+════════════════════════════════════════ */
+async function generatePost() {
+  if (!currentBook) { showToast('請先搜尋一本書'); return; }
+  const quotes = getActiveQuotes();
+  if (!quotes.length) { showToast('請先選好或輸入金句'); return; }
+
+  const btn = document.getElementById('genPostBtn');
+  const btnText = document.getElementById('genPostBtnText');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="spinner"></span> 生成中…';
+
+  const angleMap = {
+    wisdom:    '提升智慧與人生觀，適合分享給所有人',
+    finance:   '理財規劃與財富管理的角度，讓讀者思考金錢觀念',
+    life:      '人生規劃與生涯選擇的角度，引發共鳴',
+    insurance: '保險觀念與風險規劃的角度，讓讀者思考保障的重要性',
+  };
+
+  const formatInstructions = selectedFormat === 'post' ? `
+IG 貼文格式（5-10 行）：
+- 第1行：吸引人的開頭句（不要問號開頭，要直接說一個觀點）
+- 空一行
+- 書中金句（原文，前後加上引號或「」）
+- 空一行
+- 2-4句你的延伸觀點，以${angleMap[selectedAngle]}為主軸
+- 空一行
+- 一句溫暖的結尾或行動呼籲
+- 空一行
+- hashtag（8-12個，繁體中文 + 英文混合）
+` : `
+IG 限時動態格式（精簡）：
+- 書中金句（原文，加上「」）
+- 空一行
+- 一句個人感想（15字以內）
+- 空一行
+- 📖 書名 ✍️ 作者名
+`;
+
+  const prompt = `
+你是一個 IG 貼文寫作助手。
+
+書籍：《${currentBook.title}》 — ${currentBook.author}
+讀者選用的書中金句：
+${quotes.map((q,i)=>`${i+1}. ${q}`).join('\n')}
+
+請根據以上金句，撰寫一篇${selectedFormat === 'post' ? 'IG 貼文' : 'IG 限時動態文字'}。
+
+${formatInstructions}
+
+重要規則：
+- 金句必須原文保留，不可改寫
+- 延伸觀點要自然，不要說教
+- 語氣要溫暖、生活化，不要太正式
+- 只輸出貼文內容，不要任何解釋或前言
+`;
+
+  const result = await callAI(prompt);
+  generatedPostText = result.trim();
+
+  const postEl = document.getElementById('generatedPost');
+  postEl.textContent = generatedPostText;
+  postEl.className = 'generated-post';
+  document.getElementById('postActions').style.display = 'flex';
+
+  btn.disabled = false;
+  btnText.textContent = '重新生成';
+}
+
+function copyPost() {
+  if (!generatedPostText) return;
+  navigator.clipboard.writeText(generatedPostText).then(() => showToast('已複製到剪貼簿'));
+}
+
+/* ════════════════════════════════════════
+   收藏庫
+════════════════════════════════════════ */
+function saveToFavorites() {
+  if (!generatedPostText || !currentBook) return;
+  const quotes = getActiveQuotes();
+  const fav = {
+    id: Date.now(),
+    bookTitle: currentBook.title,
+    bookAuthor: currentBook.author,
+    quotes: quotes,
+    post: generatedPostText,
+    format: selectedFormat,
+    angle: selectedAngle,
+    savedAt: new Date().toLocaleDateString('zh-TW'),
+  };
+  const favs = getFavorites();
+  favs.unshift(fav);
+  localStorage.setItem('bookwit_favorites', JSON.stringify(favs));
+  showToast('已存入收藏庫');
+}
+
+function getFavorites() {
+  try { return JSON.parse(localStorage.getItem('bookwit_favorites') || '[]'); } catch { return []; }
+}
+
+function renderFavorites() {
+  const container = document.getElementById('favoritesContainer');
+  const favs = getFavorites();
+  if (!favs.length) {
+    container.innerHTML = `
+      <div class="favorites-empty">
+        <div class="empty-icon">🌸</div>
+        <div>還沒有收藏的金句</div>
+        <div style="font-size:12px;margin-top:.25rem">搜尋書籍後，生成發文內容並點「存入收藏庫」</div>
+      </div>`;
+    return;
+  }
+  container.innerHTML = favs.map(fav => `
+    <div class="favorite-item" id="fav-${fav.id}">
+      <div class="fav-book-name">📖 ${fav.bookTitle}・${fav.bookAuthor} · ${fav.savedAt}</div>
+      <div class="fav-quote">${(fav.quotes||[]).join('\n\n') || ''}</div>
+      <div style="margin-top:.5rem;font-size:13px;color:var(--text-2);line-height:1.7;white-space:pre-wrap">${fav.post}</div>
+      <div class="fav-actions">
+        <button class="btn-sm" onclick="copyFav(${fav.id})">複製</button>
+        <button class="btn-sm danger" onclick="deleteFav(${fav.id})">刪除</button>
+      </div>
+    </div>`).join('');
+}
+
+function copyFav(id) {
+  const fav = getFavorites().find(f => f.id === id);
+  if (fav) navigator.clipboard.writeText(fav.post).then(() => showToast('已複製'));
+}
+
+function deleteFav(id) {
+  const favs = getFavorites().filter(f => f.id !== id);
+  localStorage.setItem('bookwit_favorites', JSON.stringify(favs));
+  renderFavorites();
+  showToast('已刪除');
+}
+
+/* ════════════════════════════════════════
+   Puter.js AI 呼叫
+════════════════════════════════════════ */
+async function callAI(prompt) {
+  try {
+    if (typeof puter !== 'undefined' && puter.ai) {
+      const res = await puter.ai.chat(prompt, { model: 'gpt-4o-mini' });
+      return res?.message?.content || res?.toString() || '';
+    }
+  } catch {}
+  // fallback
+  return '[AI 無法使用，請確認 Puter.js 已載入]';
+}
+
+/* ════════════════════════════════════════
+   Toast
+════════════════════════════════════════ */
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ════════════════════════════════════════
+   初始化
+════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderCreatorGrid('all');
+});
+</script>
+
+<!-- Puter.js（免費 AI，無需 API Key） -->
+<script src="https://js.puter.com/v2/"></script>
+
+</body>
+</html>
